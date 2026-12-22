@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>航線總覽與月份分析</title>
+<link rel="icon" href="./favicon.svg"><link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<main>
+<header>
+<nav><button id="overview">航線總覽</button><button id="analysis">時間分析</button></nav>
+<label>資料來源 <select id="source"></select></label>
+<input type="search" aria-label="搜尋航點" id="search" placeholder="搜尋國家、城市或機場代碼">
+<select id="airline" aria-label="航空公司"></select>
+<select id="category" aria-label="航線分類"><option value="">全部航線</option><option value="0">國際航線</option><option value="1">兩岸航線</option></select>
+<div class="sort-controls"><label>排序 <select id="sort-by" aria-label="航線排序"><option value="origin">起點</option><option value="destination">終點</option><option value="flow" selected>當期流量</option></select></label><button id="sort-direction" aria-label="排序方向">由大到小 ↓</button></div>
+<button id="reset">重設</button><button id="download">匯出</button><button id="about">資料說明</button>
+</header>
+<section id="stats" aria-label="當期統計"></section>
+<div id="loading" role="status">正在整理航線與每月運量…</div>
+<section id="explore" hidden>
+<aside><div class="section-title"><b>航線清單</b><span id="count"></span></div>
+<div id="list"></div></aside>
+<div id="canvas">
+<svg id="map" aria-label="航線大地圖"></svg>
+<div class="maptop"><button id="collapse">收合清單</button><button id="world">全球</button><button id="asia">亞洲</button><button id="fit">航線範圍</button></div>
+<div id="scope"></div>
+<div class="zoom"><button id="plus" aria-label="放大地圖">＋</button><button id="minus" aria-label="縮小地圖">−</button></div>
+<div id="mapnote"></div>
+</div>
+</section>
+<footer id="timeline" hidden>
+<select id="year" aria-label="年度"></select><button id="annual">全年</button><button id="play" aria-label="播放月份">▶</button><div id="months"></div>
+</footer>
+<section id="analysis-panel" hidden>
+<div class="subbar">
+<button id="back">← 返回大地圖</button>
+<div id="filters"></div>
+<button id="details" hidden>當期明細</button><button id="reverse-od">⇄ 交換起終點</button>
+<nav><button id="both">雙向合計</button><button id="one">單向 →</button></nav>
+</div>
+<div id="flow-stage">
+<template id="pane"><section class="flow-map-pane">
+<div class="pane-title"><strong></strong><select aria-label="國家或地區"></select><select aria-label="機場或城市"></select></div>
+<svg role="group"></svg>
+<div class="tools"><button data-map-action="in">＋</button><button data-map-action="out">−</button><button data-map-action="fit">全球</button><button data-map-action="asia">亞洲</button></div>
+</section></template>
+<div id="flow-time-pane">
+<div id="paging"><span id="range"></span><button id="time-out" aria-label="縮小時間軸">−</button><button id="time-in" aria-label="放大時間軸">＋</button><button id="time-fit">全部年份</button><button id="prev" aria-label="上一頁">‹</button><span id="pages"></span><button id="next" aria-label="下一頁">›</button></div>
+<div id="heatmap-scroll"><table id="heatmap" class="time-fit"></table><div id="empty" hidden>此條件下沒有航線，請調整篩選。</div></div>
+<div class="legend"><nav><button id="passengers">載客人次</button><button id="flights">班次</button></nav><span>0</span><i></i><span id="max"></span><em></em>缺資料<span id="date"></span></div>
+</div>
+<svg id="flow-connectors" aria-hidden="true"></svg>
+</div>
+<div id="status" role="status"></div>
+</section>
+</main>
+<div id="tooltip" role="tooltip" hidden></div>
+<dialog><button id="close">關閉</button><h2>資料與統計方式</h2>
+<p>地圖弧線連接起訖機場，表示旅客流量關係；曲線形狀不表示實際飛行軌跡。全球總覽以淡線顯示，滑過機場或航線可凸顯相關連線。</p>
+<p>歐盟來源涵蓋 2016–2024 年，含 26 個申報國的國內及國際機場對。捷克與英國未作為申報來源，但可出現在航線另一端。歐盟單獨查詢保留來源採選的流量，部分紀錄存在申報差異或缺值。合併時先採台灣、仁川、美國、德國、哥倫比亞、巴西，再用歐盟補足；德國相同月份方向航線不重複計入。</p>
+<p>台灣涵蓋 2016–2025 年，德國 2020–2024 年，巴西 2020–2025 年，哥倫比亞 2020 年至 2026 年 9 月，仁川、美國和澳洲涵蓋 2023–2025 年。合併模式各年度涵蓋的來源不同，跨年比較可先選定單一來源。</p>
+<p>台灣歷史月報未能辨識的航空公司沿用原名。長灘島未指定機場、2019 年 4 月伊斯坦堡及 2025 年 9 月金邊的跨機場統計保留人次，不拆分到個別機場。</p>
+<p>機場合併包含台灣、仁川、美國、德國、哥倫比亞和巴西。相同起訖機場、方向與月份，依此順序採用一個來源，再依航空公司篩選。德國沒有航空公司資料，哥倫比亞與巴西包含不同航班類型。各地統計口徑不同，可單選來源核對。</p>
+<p>缺少乘客數的月份以斜線呈現。統計另列已知人次及缺值筆數。哥倫比亞來源為機上旅客，巴西為付費加免費旅客。未能核實的機場保留統計而不畫線。</p>
+<p>澳洲為城市對載客量，獨立查詢。未定位航點、城市合計與金邊新舊機場合計都保留在清單與熱圖，沒有精確座標就不畫線。部分台灣機場對應仍為候選。</p>
+<p>載客人次是航段運量。載客率以總人次除以總座位數。當期明細不完整時不顯示合計班次或載客率。斜線為缺資料，數字 0 為零流量。線寬表示載客人次，採固定月或年尺度。虛線代表當期無紀錄。</p>
+<p>點地圖機場可展開所有相關航線，點航線可查看單一配對。熱圖點選月份後仍保留完整期間。地圖放大兩倍開始顯示名稱，四倍起附代碼，空間不足會縮減標籤。</p>
+<p>底圖 Natural Earth · 機場座標依來源對照表（含 OurAirports） · D3.js</p>
+</dialog>
+<dialog id="detail"><form method="dialog"><button>關閉</button></form><div></div></dialog>
+<script src="./vendor/d3.min.js"></script><script type="module" src="./app.mjs"></script>
+</body></html>
