@@ -117,7 +117,7 @@ function updateTime(){
  }else{drawOverview();timeline()}
 }
 function hint(){
- value('status','點選起點與終點可查看單一航線，再點同一機場可取消該端選取。滑過格子查看數值，點選切換月份。');
+ value('status','點選兩端查看單一航線；再點起點看所有終點，再點終點看所有起點。取消請按 × 或選全機場。');
  if(s.source==='AU')value('status','澳洲目的地為城市合計，未指定機場。請用選單或熱圖挑選城市。');
  if(s.source==='EU')value('status','歐盟 2016–2024 · 含國內線 · 部分流量為來源採選值 · 斜線為缺資料');
 }
@@ -128,10 +128,8 @@ function enter(origin='',destination=''){
  $('reverse-od').focus({preventScroll:true});
 }
 function expand(side,id){
- const cancel=s[side]===id;
  marked=null;
  Object.assign(s,toggleNetworkAirport(s,side,id));
- if(cancel){recalc({locate:true});return;}
  recalc();
  flow.resetOpposite(side);
  if(marked)$('heatmap').querySelector('.marked')?.scrollIntoView({block:'nearest',inline:'nearest'});

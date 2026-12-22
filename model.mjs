@@ -225,7 +225,9 @@ export function setNetworkEndpoint(s,key,value){
  return next;
 }
 export function toggleNetworkAirport(s,side,id){
- return setNetworkEndpoint(s,side,s[side]===id?'':id);
+ if(s[side]!==id)return setNetworkEndpoint(s,side,id);
+ const other=side==='origin'?'destination':'origin';
+ return {...s,[other]:'',[other==='origin'?'leftCountry':'rightCountry']:'',search:''};
 }
 
 export function carrierDetails(index,s,route){

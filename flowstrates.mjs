@@ -96,7 +96,7 @@ export class FlowstratesView {
   },update=>update,exit=>exit.on('blur',null).on('pointerleave',null).remove());
   const positions=new Map(nodes.map(a=>[a,map.transform.apply(map.projection([a.longitude,a.latitude]))]));
   joined.attr('transform',a=>`translate(${positions.get(a)})`)
-   .attr('aria-label',a=>`${a.name_zh} ${a.airport_id}，${selectedId===a.airport_id?'取消選取':map.side==='origin'?'選取起點':'選取終點'}`)
+   .attr('aria-label',a=>`${a.name_zh} ${a.airport_id}，${selectedId===a.airport_id?'已選取':map.side==='origin'?'選取起點':'選取終點'}`)
    .attr('aria-pressed',a=>selectedId===a.airport_id)
    .on('click',(e,a)=>{e.stopPropagation();this.activate(map,a);})
    .on('keydown',(e,a)=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();this.activate(map,a);}})
@@ -105,7 +105,7 @@ export class FlowstratesView {
    .on('focus',(_,a)=>{map.focusId=a.airport_id;this.onHover(relatedRoutes(a));})
    .on('blur',()=>{map.focusId=null;this.onHover(null);});
   joined.classed('expandable',a=>selectedId===a.airport_id);
-  joined.filter('.expandable').attr('aria-label',a=>a.name_zh+' '+a.airport_id+'，取消選取');
+  joined.filter('.expandable').attr('aria-label',a=>a.name_zh+' '+a.airport_id+'，'+(map.side==='origin'?'查看所有終點':'查看所有起點'));
   joined.select('.expand-ring').attr('r',11);
   joined.select('.flow-airport-hit').attr('r',a=>(a.airport_id===selectedId?24:10)).attr('fill','transparent');
   joined.select('.flow-airport-dot').attr('r',a=>{
