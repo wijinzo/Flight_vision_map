@@ -33,6 +33,8 @@ export class FlowstratesView {
    if(!endpoints[map.side].includes(map.focusId))map.focusId=null;
    map.hoverId=null;
   }
+  this.routeMap=new Map(data.routes.map(r=>[r.id,r]));
+  this.related={origin:d3.group(data.routes,r=>r.origin),destination:d3.group(data.routes,r=>r.destination)};
   this.hoverIds.clear();this.data=data;this.groups=new Map(groups.map(g=>[g.id,g]));this.state=state;this.airports=airports;this.world=world;this.endpoints=endpoints;
   if(!this.maps.origin.projection)this.resize();
   else for(const map of Object.values(this.maps))this.renderPoints(map);
@@ -65,7 +67,7 @@ export class FlowstratesView {
    const country=this.state[map.side==='origin'?'leftCountry':'rightCountry'];
    const opposite=this.state[map.side==='origin'?'destination':'origin'];
    const oppositeCountry=this.state[map.side==='origin'?'rightCountry':'leftCountry'];
-   const nodes=hasLocation(airport)?[airport]:country||opposite||oppositeCountry?this.endpoints[map.side].map(id=>this.airports.get(id)).filter(hasLocation):[];
+   const nodes=hasLocation(airport)?[airport]:this.state[map.side]||country||opposite||oppositeCountry?this.endpoints[map.side].map(id=>this.airports.get(id)).filter(hasLocation):[];
    if(!nodes.length){map.svg.interrupt().call(map.zoom.transform,d3.zoomIdentity);return;}
    const points=nodes.map(a=>map.projection([a.longitude,a.latitude]));
    const [x0,x1]=d3.extent(points,p=>p[0]),[y0,y1]=d3.extent(points,p=>p[1]);
@@ -81,14 +83,15 @@ export class FlowstratesView {
   const routes=this.data.routes;
   const ids=this.endpoints[map.side];
   const nodes=ids.map(id=>this.airports.get(id)).filter(hasLocation);
-  const focused=this.focusedIds(),hovered=routes.filter(r=>focused.has(r.id));
-  const selectedId=this.state[map.side];
+  const focused=this.focusedIds(),hovered=[...focused].map(id=>this.routeMap.get(id)).filter(Boolean);
+  const selection=this.state[map.side];
+  const selected=new Set([selection].flat());
   const pair=this.state.origin&&this.state.destination;
   // Keep the active hit target on top without reparenting it during focus.
-  if(pair)nodes.sort((a,b)=>Number(a.airport_id===selectedId)-Number(b.airport_id===selectedId));
+  if(pair)nodes.sort((a,b)=>Number(selected.has(a.airport_id))-Number(selected.has(b.airport_id)));
   const related=new Set(hovered.map(r=>r[map.side]));
   const isRelated=a=>related.has(a.airport_id);
-  const relatedRoutes=a=>routes.filter(r=>r[map.side]===a.airport_id).map(r=>r.id);
+  const relatedRoutes=a=>(this.related[map.side].get(a.airport_id)||[]).map(r=>r.id);
   const joined=map.points.selectAll('g.flow-airport').data(nodes,a=>a.airport_id).join(enter=>{
    const g=enter.append('g').attr('class','flow-airport').attr('role','button').attr('tabindex',0);
    g.append('circle').attr('class','expand-ring');g.append('circle').attr('class','flow-airport-hit');g.append('circle').attr('class','flow-airport-dot');
@@ -96,26 +99,26 @@ export class FlowstratesView {
   },update=>update,exit=>exit.on('blur',null).on('pointerleave',null).remove());
   const positions=new Map(nodes.map(a=>[a,map.transform.apply(map.projection([a.longitude,a.latitude]))]));
   joined.attr('transform',a=>`translate(${positions.get(a)})`)
-   .attr('aria-label',a=>`${a.name_zh} ${a.airport_id}，${selectedId===a.airport_id?'已選取':map.side==='origin'?'選取起點':'選取終點'}`)
-   .attr('aria-pressed',a=>selectedId===a.airport_id)
-   .on('click',(e,a)=>{e.stopPropagation();this.activate(map,a);})
-   .on('keydown',(e,a)=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();this.activate(map,a);}})
+   .attr('aria-label',a=>`${a.name_zh} ${a.airport_id}，${selected.has(a.airport_id)?'已選取':map.side==='origin'?'選取起點':'選取終點'}`)
+   .attr('aria-pressed',a=>selected.has(a.airport_id))
+   .on('click',(e,a)=>{e.stopPropagation();this.activate(map,a,e.ctrlKey||e.metaKey);})
+   .on('keydown',(e,a)=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();this.activate(map,a,e.ctrlKey||e.metaKey);}})
    .on('pointerenter',(_,a)=>{map.hoverId=a.airport_id;this.onHover(relatedRoutes(a));})
    .on('pointerleave',()=>{map.hoverId=null;this.onHover(null);})
    .on('focus',(_,a)=>{map.focusId=a.airport_id;this.onHover(relatedRoutes(a));})
    .on('blur',()=>{map.focusId=null;this.onHover(null);});
-  joined.classed('expandable',a=>selectedId===a.airport_id);
+  joined.classed('expandable',a=>!Array.isArray(selection)&&selected.has(a.airport_id));
   joined.filter('.expandable').attr('aria-label',a=>a.name_zh+' '+a.airport_id+'，'+(map.side==='origin'?'查看所有終點':'查看所有起點'));
   joined.select('.expand-ring').attr('r',11);
-  joined.select('.flow-airport-hit').attr('r',a=>(a.airport_id===selectedId?24:10)).attr('fill','transparent');
+  joined.select('.flow-airport-hit').attr('r',a=>(selection===a.airport_id?24:10)).attr('fill','transparent');
   joined.select('.flow-airport-dot').attr('r',a=>{
-   const active=selectedId===a.airport_id||isRelated(a);
+   const active=selected.has(a.airport_id)||isRelated(a);
    return (active?6:3.5);
-  }).attr('fill',a=>selectedId===a.airport_id?'#e76c36':'#236b85')
+  }).attr('fill',a=>selected.has(a.airport_id)?'#e76c36':'#236b85')
    .attr('stroke','#fff').attr('stroke-width',1.5);
   const labels=placeLabels(nodes.map(a=>{
    const id=a.airport_id,[x,y]=positions.get(a);
-   const priority=id===map.hoverId?4:id===selectedId||id===map.focusId?3:focused.size===1&&isRelated(a)?2:0;
+   const priority=id===map.hoverId?4:selected.has(id)||id===map.focusId?3:focused.size===1&&isRelated(a)?2:0;
    return {id,name:a.name_zh,x,y,priority};
   }),{width:map.width,height:map.height,zoom:map.transform.k,top:70,bottom:58});
   joined.select('text').attr('font-size',12).attr('stroke-width',3)
@@ -126,12 +129,13 @@ export class FlowstratesView {
   const other=this.maps[key==='origin'?'destination':'origin'];
   this.locateMap(other);
  }
- activate(map,a){
-  if(map.side==='origin')this.onOrigin(a.airport_id);
-  else this.onDestination(a.airport_id);
+ activate(map,a,multi){
+  if(map.side==='origin')this.onOrigin(a.airport_id,multi);
+  else this.onDestination(a.airport_id,multi);
  }
  focusedIds(){return this.hoverIds.size?this.hoverIds:new Set(this.state?.analysisRoute?[this.state.analysisRoute]:[]);}
  highlight(ids){
+  if(typeof ids==='string'&&this.hoverIds.size===1&&this.hoverIds.has(ids))return;
   this.hoverIds=new Set(Array.isArray(ids)?ids:ids?[ids]:[]);
   for(const map of Object.values(this.maps))this.renderPoints(map);
   const focus=this.focusedIds();
@@ -156,7 +160,7 @@ export class FlowstratesView {
   const stage=document.querySelector('#flow-stage').getBoundingClientRect(),scroll=document.querySelector('#heatmap-scroll').getBoundingClientRect();
   const pane=document.querySelector('#flow-time-pane').getBoundingClientRect(),head=document.querySelector('#heatmap thead').getBoundingClientRect();
   const focus=this.focusedIds();
-  const routes=new Map(this.data.routes.map(r=>[r.id,r])),links=[];
+  const routes=this.routeMap,links=[];
   document.querySelectorAll('#heatmap tbody tr').forEach(row=>{
    const rect=row.getBoundingClientRect(),y=rect.top+rect.height/2;
    if(y<Math.max(scroll.top,head.bottom)||y>scroll.bottom)return;

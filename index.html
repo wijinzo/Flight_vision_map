@@ -10,34 +10,37 @@
 <header>
 <nav><button id="overview">航線總覽</button><button id="analysis">時間分析</button></nav>
 <label>資料來源 <select id="source"></select></label>
-<input type="search" aria-label="搜尋航點" id="search" placeholder="搜尋國家、城市或機場代碼">
+<input type="search" aria-label="搜尋航點" id="search" placeholder="搜尋國家、城市、代碼">
 <select id="airline" aria-label="航空公司"></select>
 <select id="category" aria-label="航線分類"><option value="">全部航線</option><option value="0">國際航線</option><option value="1">兩岸航線</option></select>
-<div class="sort-controls"><label>排序 <select id="sort-by" aria-label="航線排序"><option value="origin">起點</option><option value="destination">終點</option><option value="flow" selected>當期流量</option></select></label><button id="sort-direction" aria-label="排序方向">由大到小 ↓</button></div>
-<button id="reset">重設</button><button id="download">匯出</button><button id="about">資料說明</button>
+<div class="sort-controls"><label>排序 <select id="sort-by" aria-label="航線排序"><option value="origin">起點</option><option value="destination">終點</option><option value="flow" selected>當期流量</option><option value="annualGrowth">年增率</option><option value="monthlyGrowth">月增率</option><option value="average">歷年月均</option><option value="similarity">趨勢相似度</option><option value="variation">波動程度</option></select></label><button id="sort-direction" aria-label="排序方向">由大到小 ↓</button></div>
+<button id="library" title="收藏、比較清單、操作歷程及當期洞察">收藏</button><button id="pins" title="勾選航線後，只看指定配對">比較</button><button id="undo" title="復原 Ctrl+Z" aria-label="復原">↶</button><button id="redo" title="重做 Ctrl+Y" aria-label="重做">↷</button><button id="reset">重設</button><button id="download">匯出</button><button id="about">使用說明</button>
 </header>
+<div id="context" hidden><button id="clear-span" hidden></button><button id="change-ref" hidden></button><button id="recover" hidden></button><span id="message" role="status"></span></div>
 <section id="stats" aria-label="當期統計"></section>
 <div id="loading" role="status">正在整理航線與每月運量…</div>
 <section id="explore" hidden>
 <aside><div class="section-title"><b>航線清單</b><span id="count"></span></div>
 <div id="list"></div></aside>
 <div id="canvas">
-<svg id="map" aria-label="航線大地圖"></svg>
-<div class="maptop"><button id="collapse">收合清單</button><button id="world">全球</button><button id="asia">亞洲</button><button id="fit">航線範圍</button></div>
+<div id="map" role="group" aria-label="航線大地圖"></div>
+<div class="maptop"><button id="collapse">收合清單</button><button id="world">全球</button><button id="asia">亞洲</button><button id="fit">航線範圍</button><select id="level" aria-label="地圖層級"><option value="auto">自動分層</option><option value="country">國家／地區</option><option value="near">鄰近航點</option><option value="airport">個別航點</option></select><select id="top" aria-label="地圖流量排名"><option value="0">全部排名</option><option value="50">前 50</option><option value="100">前 100</option><option value="500">前 500</option></select>
+<input id="min" type="number" min="0" step="1" placeholder="最低人次" title="只影響地圖，輸入最低載客人次" aria-label="最低人次"></div>
 <div id="scope"></div>
 <div class="zoom"><button id="plus" aria-label="放大地圖">＋</button><button id="minus" aria-label="縮小地圖">−</button></div>
 <div id="mapnote"></div>
 </div>
 </section>
 <footer id="timeline" hidden>
-<select id="year" aria-label="年度"></select><button id="annual">全年</button><button id="play" aria-label="播放月份">▶</button><div id="months"></div>
+<div class="time-controls"><div><select id="year" aria-label="年度"></select><button id="annual">全年</button><button id="play" aria-label="播放月份">▶</button></div>
+<div id="trend-caption"><span id="trend-name">載客人次合計</span><button id="trend-close" hidden aria-label="解除固定預覽" title="解除固定預覽（Esc）">×</button></div></div><div id="months"></div>
 </footer>
 <section id="analysis-panel" hidden>
 <div class="subbar">
 <button id="back">← 返回大地圖</button>
 <div id="filters"></div>
 <button id="details" hidden>當期明細</button><button id="reverse-od">⇄ 交換起終點</button>
-<nav><button id="both">雙向合計</button><button id="one">單向 →</button></nav>
+<label class="only"><input type="checkbox" id="active-only">只看當期有紀錄</label><nav><button id="both">雙向合計</button><button id="one">單向 →</button></nav>
 </div>
 <div id="flow-stage">
 <template id="pane"><section class="flow-map-pane">
@@ -46,9 +49,14 @@
 <div class="tools"><button data-map-action="in">＋</button><button data-map-action="out">−</button><button data-map-action="fit">全球</button><button data-map-action="asia">亞洲</button></div>
 </section></template>
 <div id="flow-time-pane">
-<div id="paging"><span id="range"></span><button id="time-out" aria-label="縮小時間軸">−</button><button id="time-in" aria-label="放大時間軸">＋</button><button id="time-fit">全部年份</button><button id="prev" aria-label="上一頁">‹</button><span id="pages"></span><button id="next" aria-label="下一頁">›</button></div>
+<div id="paging"><span id="range"></span><button id="interval" title="在熱圖橫向拖曳，或選取開始與結束月份">選期間</button><button id="period-compare" aria-haspopup="dialog" aria-controls="period-results">比較期間</button><button id="time-out" aria-label="縮小時間軸">−</button><button id="time-in" aria-label="放大時間軸">＋</button><button id="time-fit">全部年份</button><button id="prev" aria-label="上一頁">‹</button><span id="pages"></span><button id="next" aria-label="下一頁">›</button></div>
 <div id="heatmap-scroll"><table id="heatmap" class="time-fit"></table><div id="empty" hidden>此條件下沒有航線，請調整篩選。</div></div>
-<div class="legend"><nav><button id="passengers">載客人次</button><button id="flights">班次</button></nav><span>0</span><i></i><span id="max"></span><em></em>缺資料<span id="date"></span></div>
+<section id="period-results" aria-label="兩期比較結果" hidden>
+<div class="period-heading"><strong id="period-title"></strong><button id="edit-periods">調整期間</button><button id="close-periods" aria-label="關閉期間比較" title="關閉期間比較">×</button></div>
+<div id="period-columns" class="period-grid"></div>
+<div id="period-rows" tabindex="0" aria-label="本頁航線比較"></div>
+</section>
+<div class="legend"><nav><button id="passengers">載客人次</button><button id="flights">班次</button></nav><select id="scale" aria-label="熱圖色階"><option value="global">共用</option><option value="relative">各列相對</option><option value="annualGrowth">年增率</option><option value="monthlyGrowth">月增率</option></select><button id="lock">鎖定</button><span id="low">0</span><i id="ramp"></i><button id="max" title="設定色階上限"></button><em></em>缺資料<em class="outside"></em>未涵蓋<span id="date"></span></div>
 </div>
 <svg id="flow-connectors" aria-hidden="true"></svg>
 </div>
@@ -56,18 +64,53 @@
 </section>
 </main>
 <div id="tooltip" role="tooltip" hidden></div>
-<dialog><button id="close">關閉</button><h2>資料與統計方式</h2>
+<dialog id="about-panel"><button id="close">關閉</button><button id="guide">開始導覽</button><h2>探索航線</h2>
+<p>① 在總覽點選航點或航線，進入時間分析。自動分層依縮放切換國家、鄰近航點和個別航點。鄰近航點以同一地區內距代表航點 60 公里內分組，點節點查看相關航線，點聚合線篩選兩端。</p>
+<p>② 在起點、終點按「多選」，或按住 Ctrl 點選地圖航點與熱圖列端，選取多組起訖。按條件旁的 × 移除單一航點。</p>
+<p>③ 點熱圖格子切換月份。勾選「只看當期有紀錄」可排除當期沒有紀錄的航線，仍保留零流量與記錄缺值。</p>
+<p>勾選只會加入清單，按「比較」才會限定配對。點地圖、開啟單筆收藏或重新整理時回到一般探索。地圖排名及最低人次只影響地圖，虛線表示已知部分。年增率與月增率依選定月份計算，基期為零不計，預設超過 100% 以最深色表示。按圖例右側數值可指定色階上限。移入格子可讀取實際值。</p>
+<p>按 / 搜尋，← → 切月，Shift 加方向鍵切年，空白鍵播放或暫停，Ctrl+Z 復原，Ctrl+Y 重做。熱圖內方向鍵移動焦點。</p>
+<h2>資料與統計方式</h2>
+<p>在時間分析按「比較期間」，分別選擇基準期與比較期。圖表依本頁熱圖的航線順序顯示，比較期除以基準期即為占比，100% 表示兩期相同。區間長度不同時可改用月平均。缺月、欄位缺值或基準為零時不計占比。</p>
 <p>地圖弧線連接起訖機場，表示旅客流量關係；曲線形狀不表示實際飛行軌跡。全球總覽以淡線顯示，滑過機場或航線可凸顯相關連線。</p>
 <p>歐盟來源涵蓋 2016–2024 年，含 26 個申報國的國內及國際機場對。捷克與英國未作為申報來源，但可出現在航線另一端。歐盟單獨查詢保留來源採選的流量，部分紀錄存在申報差異或缺值。合併時先採台灣、仁川、美國、德國、哥倫比亞、巴西，再用歐盟補足；德國相同月份方向航線不重複計入。</p>
 <p>台灣涵蓋 2016–2025 年，德國 2020–2024 年，巴西 2020–2025 年，哥倫比亞 2020 年至 2026 年 9 月，仁川、美國和澳洲涵蓋 2023–2025 年。合併模式各年度涵蓋的來源不同，跨年比較可先選定單一來源。</p>
 <p>台灣歷史月報未能辨識的航空公司沿用原名。長灘島未指定機場、2019 年 4 月伊斯坦堡及 2025 年 9 月金邊的跨機場統計保留人次，不拆分到個別機場。</p>
-<p>機場合併包含台灣、仁川、美國、德國、哥倫比亞和巴西。相同起訖機場、方向與月份，依此順序採用一個來源，再依航空公司篩選。德國沒有航空公司資料，哥倫比亞與巴西包含不同航班類型。各地統計口徑不同，可單選來源核對。</p>
+<p>機場合併包含台灣、仁川、美國、德國、哥倫比亞、巴西和歐盟。相同起訖機場、方向與月份，依此順序採用一個來源，再依航空公司篩選。德國沒有航空公司資料，哥倫比亞與巴西包含不同航班類型。各地統計口徑不同，可單選來源核對。</p>
 <p>缺少乘客數的月份以斜線呈現。統計另列已知人次及缺值筆數。哥倫比亞來源為機上旅客，巴西為付費加免費旅客。未能核實的機場保留統計而不畫線。</p>
 <p>澳洲為城市對載客量，獨立查詢。未定位航點、城市合計與金邊新舊機場合計都保留在清單與熱圖，沒有精確座標就不畫線。部分台灣機場對應仍為候選。</p>
 <p>載客人次是航段運量。載客率以總人次除以總座位數。當期明細不完整時不顯示合計班次或載客率。斜線為缺資料，數字 0 為零流量。線寬表示載客人次，採固定月或年尺度。虛線代表當期無紀錄。</p>
+<p>在航線清單、地圖連線或航點停留，可預覽該航線或地區的載客趨勢。橘色柱高依預覽期間的最高值調整。Shift 加點擊可固定或更換預覽，按 Esc 或 × 回到合計。</p>
+<p>按「全年」比較各年載客人次，再按一次切回月份。年度柱狀圖的斜紋表示有缺值或有紀錄的月份不足 12 個月。地圖圖例依可見航線調整範例，線寬尺度維持固定。</p>
 <p>點地圖機場可展開所有相關航線，點航線可查看單一配對。熱圖點選月份後仍保留完整期間。地圖放大兩倍開始顯示名稱，四倍起附代碼，空間不足會縮減標籤。</p>
 <p>底圖 Natural Earth · 機場座標依來源對照表（含 OurAirports） · D3.js</p>
 </dialog>
 <dialog id="detail"><form method="dialog"><button>關閉</button></form><div></div></dialog>
+<dialog id="workspace" aria-labelledby="workspace-title">
+<form method="dialog"><button>關閉</button></form><h2 id="workspace-title">探索記錄</h2>
+<nav id="tabs"><button data-tab="saved">收藏</button><button data-tab="compare">比較清單</button><button data-tab="history">操作歷程</button><button data-tab="insights">當期洞察</button></nav>
+<div id="workspace-content"></div><p id="storage-msg" role="status"></p></dialog>
+<dialog id="compare-picker" aria-labelledby="compare-title">
+<form id="compare-form">
+<h2 id="compare-title">比較兩個期間</h2>
+<p>選擇整年或自訂月份，包含起訖月。依本頁航線逐條比較。</p>
+<div id="period-fields"></div>
+<div class="compare-options"><button type="button" id="swap-periods">⇅ 交換兩期</button>
+<label>統計方式 <select id="compare-mode"><option value="total">期間合計</option><option value="mean">月平均</option></select></label></div>
+<p id="compare-note" role="status"></p>
+<div class="compare-actions"><button type="button" id="cancel-periods">取消</button><button id="apply-periods" type="submit">套用比較</button></div>
+</form></dialog>
+<dialog id="period-picker"><form method="dialog"><button>取消</button></form><h2>選取統計期間</h2>
+<label>開始 <select id="from-month"></select></label>　<label>結束 <select id="to-month"></select></label>
+<p>也可以在熱圖上橫向拖曳。點選單格會回到單月。</p><button id="apply-span">套用期間</button></dialog>
+<dialog id="limit"><form method="dialog"><button>取消</button></form><h2>設定色階上限</h2><form id="limit-form"><label id="limit-label" for="limit-input">上限</label> <input type="number" id="limit-input" min="0.001" step="any" required><p>超過範圍的數值會使用最深色。按解鎖可恢復自動色階。</p><button>套用</button></form></dialog>
+<dialog id="reference"><form method="dialog"><button>取消</button></form><h2>選擇比較基準航線</h2>
+<p>以共同有紀錄的月份計算載客人次的皮爾森相關係數。至少需要 3 個共同月份，固定值與缺資料排在最後。</p>
+<select id="reference-route" aria-label="基準航線"></select><button id="apply-ref">依相似度排序</button></dialog>
+<div id="tour" hidden role="dialog" aria-label="操作導覽"><b id="tour-title"></b><p id="tour-copy"></p><div><button id="end-tour">結束</button><button id="prev-tour">上一步</button><button id="next-tour">下一步</button></div></div>
+<dialog id="choose" aria-labelledby="choose-title">
+<h2 id="choose-title"></h2><div id="chosen"></div><div id="results"></div>
+<div class="actions"><button id="clear-items">清空</button><span id="selection-count" role="status"></span><button id="discard">取消</button><button id="apply-items">套用</button></div>
+</dialog>
 <script src="./vendor/d3.min.js"></script><script type="module" src="./app.mjs"></script>
 </body></html>
