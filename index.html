@@ -64,14 +64,57 @@
 </section>
 </main>
 <div id="tooltip" role="tooltip" hidden></div>
-<dialog id="about-panel"><button id="close">關閉</button><button id="guide">開始導覽</button><h2>探索航線</h2>
-<p>① 在總覽點選航點或航線，進入時間分析。自動分層依縮放切換國家、鄰近航點和個別航點。鄰近航點以同一地區內距代表航點 60 公里內分組，點節點查看相關航線，點聚合線篩選兩端。</p>
-<p>② 在起點、終點按「多選」，或按住 Ctrl 點選地圖航點與熱圖列端，選取多組起訖。按條件旁的 × 移除單一航點。</p>
-<p>③ 點熱圖格子切換月份。勾選「只看當期有紀錄」可排除當期沒有紀錄的航線，仍保留零流量與記錄缺值。</p>
-<p>勾選只會加入清單，按「比較」才會限定配對。點地圖、開啟單筆收藏或重新整理時回到一般探索。地圖排名及最低人次只影響地圖，虛線表示已知部分。年增率與月增率依選定月份計算，基期為零不計，預設超過 100% 以最深色表示。按圖例右側數值可指定色階上限。移入格子可讀取實際值。</p>
-<p>按 / 搜尋，← → 切月，Shift 加方向鍵切年，空白鍵播放或暫停，Ctrl+Z 復原，Ctrl+Y 重做。熱圖內方向鍵移動焦點。</p>
-<h2>資料與統計方式</h2>
-<p>在時間分析按「比較期間」，分別選擇基準期與比較期。圖表依本頁熱圖的航線順序顯示，比較期除以基準期即為占比，100% 表示兩期相同。區間長度不同時可改用月平均。缺月、欄位缺值或基準為零時不計占比。</p>
+<dialog id="about-panel" aria-labelledby="help-title">
+<div class="help-header"><h2 id="help-title">使用說明</h2><div><button id="guide">開始導覽</button><button id="close">關閉</button></div></div>
+<p class="help-lead">先選資料與航點，再查看時間變化；需要比較時，選定航線與期間。</p>
+<p class="help-callout"><strong>第一次使用</strong>　按右上方的 <strong class="help-action">開始導覽</strong>，可跟著目前頁面的提示逐步操作。</p>
+<section class="help-section"><h3>快速開始</h3>
+<ol>
+<li><strong>選資料來源。</strong>在頁首 <strong class="help-action">資料來源</strong> 選擇要觀察的來源，例如「台灣」。跨年比較時，先使用同一來源，較容易維持統計口徑一致。</li>
+<li><strong>找航點或航線。</strong>在頁首 <strong class="help-action">搜尋框</strong> 輸入名稱或代碼，例如 <code>TPE</code>。在地圖點選航點，可查看相關航線；點選航線或左側清單項目，可進入該配對的時間分析。</li>
+<li><strong>切換觀察時間。</strong>在航線總覽下方選擇 <strong class="help-action">年度</strong>，再點月份長條；按 <strong class="help-action">全年</strong> 改看年度趨勢，再按一次回到月份。</li>
+</ol></section>
+<section class="help-section"><h3>航線總覽如何操作</h3><ul>
+<li><strong>看運量變化。</strong>把滑鼠停在 <strong class="help-action">航線、航點或清單項目</strong> 上，下方橘色長條會預覽對應的逐月或逐年運量。按住 <kbd>Shift</kbd> 再點擊可固定或更換預覽；按 <kbd>Esc</kbd> 或趨勢標題旁的 <strong class="help-action">×</strong> 解除固定，回到合計。</li>
+<li><strong>縮小地理範圍。</strong>使用滑鼠滾輪或圖內 <strong class="help-action">＋／−</strong> 縮放。自動分層依縮放切換國家／地區、鄰近航點與個別機場；點聚合節點查看相關航線，點聚合連線篩選兩端。</li>
+<li><strong>減少地圖上的線。</strong>在地圖上方選 <strong class="help-action">前 50／前 100／前 500</strong>，或輸入 <strong class="help-action">最低人次</strong>。這兩項只改變地圖呈現，不會改變航線清單與統計的篩選範圍。</li>
+<li><strong>連續觀察。</strong>按下方 <strong class="help-action">▶</strong> 播放月份或年份，再按一次暫停。需要重新調整條件時，可使用頁首的 <strong class="help-action">復原 ↶</strong>、<strong class="help-action">重做 ↷</strong> 或 <strong class="help-action">重設</strong>。</li>
+</ul></section>
+<section class="help-section"><h3>時間分析如何操作</h3><ul>
+<li><strong>選多個航點。</strong>切到頁首 <strong class="help-action">時間分析</strong>，在左側起點或右側終點旁按 <strong class="help-action">多選</strong>；也可按住 <kbd>Ctrl</kbd>（Mac 為 <kbd>Command</kbd>）點選地圖航點或熱圖兩端的名稱。按條件旁的 <strong class="help-action">×</strong> 移除條件。</li>
+<li><strong>讀取月份。</strong>熱圖每列是一條航線，每欄是一個月。<strong class="help-action">滑過格子</strong> 可讀取數值並高亮兩側航點；<strong class="help-action">點格子</strong> 會切換當期月份，保留完整時間軸。</li>
+<li><strong>選一段期間。</strong>在熱圖上 <strong class="help-action">橫向拖曳</strong>，或按熱圖上方的 <strong class="help-action">選期間</strong>，設定起訖月後套用。區間包含起月與迄月；再點單一格子可回到單月。</li>
+<li><strong>選擇讀圖方式。</strong>在熱圖下方選 <strong class="help-action">共用</strong> 比較航線間的絕對運量，選 <strong class="help-action">各列相對</strong> 比較各航線相對自己高峰的變化。<strong class="help-action">年增率／月增率</strong> 分別比較去年同月／上月；基期為零或缺值時不計算。滑過格子可讀實際值。</li>
+<li><strong>保持色階基準。</strong>按 <strong class="help-action">鎖定</strong> 固定共用色階上限；按圖例右端的 <strong class="help-action">數值</strong> 可自訂上限，超出範圍的值使用最深色。按 <strong class="help-action">解鎖</strong> 恢復自動色階。</li>
+</ul></section>
+<section class="help-section"><h3>比較自選的幾條航線</h3>
+<p class="help-callout"><strong>勾選後，還要按「比較」。</strong>只勾選航線會加入比較清單，畫面仍維持一般探索。</p>
+<ol>
+<li>在航線清單或時間熱圖的列首 <strong class="help-action">勾選要比較的航線</strong>。</li>
+<li>按頁首 <strong class="help-action">比較</strong>，畫面才會只保留指定配對。</li>
+<li>使用 <strong class="help-action">共用／各列相對</strong> 色階查看差異。點地圖、開啟單筆收藏或重新整理會回到一般探索。</li>
+</ol></section>
+<section class="help-section"><h3>比較兩個時間區間</h3><ol>
+<li>在 <strong class="help-action">時間分析</strong> 按熱圖上方的 <strong class="help-action">比較期間</strong>。若只想比較特定航線，先依上一節選好配對。</li>
+<li>分別設定 <strong class="help-action">基準期</strong> 與 <strong class="help-action">比較期</strong>，可選整年或自訂起訖月。兩段期間長度不同時，在 <strong class="help-action">統計方式</strong> 選 <strong class="help-action">月平均</strong>。</li>
+<li>按 <strong class="help-action">套用比較</strong>，結果出現在熱圖下方。<strong>100% 表示兩期相同</strong>，大於 100% 表示比較期較高；占比為比較期數值除以基準期數值。缺月、欄位缺值或基準為零時不計占比。</li>
+<li>按結果區右上方的 <strong class="help-action">調整期間</strong> 更改設定，或按旁邊的 <strong class="help-action">×</strong> 關閉比較結果。結果依本頁熱圖的航線順序顯示。</li>
+</ol></section>
+<details class="help-section"><summary>鍵盤與點擊快捷操作</summary>
+<p>先點一下圖表內的空白處，再使用快捷鍵。文字輸入、選單及對話框操作有各自的按鍵行為。</p>
+<table class="help-keys"><thead><tr><th scope="col">按鍵</th><th scope="col">功能與情境</th></tr></thead><tbody>
+<tr><th scope="row"><kbd>/</kbd></th><td>將焦點移到搜尋框。</td></tr>
+<tr><th scope="row"><kbd>←</kbd>／<kbd>→</kbd></th><td>切換月份；全年模式切換年度。焦點在熱圖格子時，方向鍵改為移動格子焦點。</td></tr>
+<tr><th scope="row"><kbd>Shift＋←／→</kbd></th><td>月份模式向前／向後移動 12 個月。</td></tr>
+<tr><th scope="row"><kbd>Space</kbd></th><td>航線總覽播放／暫停；焦點在按鈕或時間分析航點時，啟動該元件。</td></tr>
+<tr><th scope="row"><kbd>Ctrl＋Z</kbd></th><td>復原分析條件。</td></tr>
+<tr><th scope="row"><kbd>Ctrl＋Y</kbd>／<kbd>Ctrl＋Shift＋Z</kbd></th><td>重做分析條件；Ctrl 操作亦支援 Mac 的 Command。</td></tr>
+<tr><th scope="row"><kbd>Esc</kbd></th><td>總覽解除趨勢預覽；時間分析返回大地圖；對話框開啟時關閉對話框；導覽中結束導覽。</td></tr>
+<tr><th scope="row"><kbd>Tab</kbd>／<kbd>Shift＋Tab</kbd></th><td>移到下一個／上一個可操作元件；按 Enter 啟動。</td></tr>
+<tr><th scope="row"><kbd>Shift＋點擊</kbd></th><td>在總覽固定或更換航線／航點趨勢預覽。</td></tr>
+<tr><th scope="row"><kbd>Ctrl＋點擊</kbd></th><td>在時間分析加入或移除起點／終點。Mac 可用 Command。</td></tr>
+</tbody></table></details>
+<details class="help-section"><summary>資料範圍、圖例與統計方式</summary>
 <p>地圖弧線連接起訖機場，表示旅客流量關係；曲線形狀不表示實際飛行軌跡。全球總覽以淡線顯示，滑過機場或航線可凸顯相關連線。</p>
 <p>歐盟來源涵蓋 2016–2024 年，含 26 個申報國的國內及國際機場對。捷克與英國未作為申報來源，但可出現在航線另一端。歐盟單獨查詢保留來源採選的流量，部分紀錄存在申報差異或缺值。合併時先採台灣、仁川、美國、德國、哥倫比亞、巴西，再用歐盟補足；德國相同月份方向航線不重複計入。</p>
 <p>台灣涵蓋 2016–2025 年，德國 2020–2024 年，巴西 2020–2025 年，哥倫比亞 2020 年至 2026 年 9 月，仁川、美國和澳洲涵蓋 2023–2025 年。合併模式各年度涵蓋的來源不同，跨年比較可先選定單一來源。</p>
@@ -80,10 +123,10 @@
 <p>缺少乘客數的月份以斜線呈現。統計另列已知人次及缺值筆數。哥倫比亞來源為機上旅客，巴西為付費加免費旅客。未能核實的機場保留統計而不畫線。</p>
 <p>澳洲為城市對載客量，獨立查詢。未定位航點、城市合計與金邊新舊機場合計都保留在清單與熱圖，沒有精確座標就不畫線。部分台灣機場對應仍為候選。</p>
 <p>載客人次是航段運量。載客率以總人次除以總座位數。當期明細不完整時不顯示合計班次或載客率。斜線為缺資料，數字 0 為零流量。線寬表示載客人次，採固定月或年尺度。虛線代表當期無紀錄。</p>
-<p>在航線清單、地圖連線或航點停留，可預覽該航線或地區的載客趨勢。橘色柱高依預覽期間的最高值調整。Shift 加點擊可固定或更換預覽，按 Esc 或 × 回到合計。</p>
-<p>按「全年」比較各年載客人次，再按一次切回月份。年度柱狀圖的斜紋表示有缺值或有紀錄的月份不足 12 個月。地圖圖例依可見航線調整範例，線寬尺度維持固定。</p>
-<p>點地圖機場可展開所有相關航線，點航線可查看單一配對。熱圖點選月份後仍保留完整期間。地圖放大兩倍開始顯示名稱，四倍起附代碼，空間不足會縮減標籤。</p>
 <p>底圖 Natural Earth · 機場座標依來源對照表（含 OurAirports） · D3.js</p>
+<p>年度柱狀圖的斜紋表示有缺值，或有紀錄的月份不足 12 個月。地圖圖例依可見航線調整範例，線寬尺度維持固定。</p>
+<p>鄰近航點以同一地區內距代表航點 60 公里內分組。地圖放大兩倍開始顯示名稱，四倍起附代碼，空間不足會縮減標籤。</p>
+</details>
 </dialog>
 <dialog id="detail"><form method="dialog"><button>關閉</button></form><div></div></dialog>
 <dialog id="workspace" aria-labelledby="workspace-title">
